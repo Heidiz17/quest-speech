@@ -3,188 +3,173 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>廣東話語音助手</title>
+    <title>Quest 廣東話一鍵複製工具</title>
     <style>
         body {
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-            background-color: #f4f6f9;
-            color: #333333;
-            text-align: center;
-            padding: 20px;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background-color: #121212;
+            color: #ffffff;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
             margin: 0;
+            padding: 20px;
+            box-sizing: border-box;
         }
         .container {
-            max-width: 600px;
-            margin: 0 auto;
-            background: #ffffff;
-            padding: 25px;
+            background: #1e1e1e;
+            padding: 30px;
             border-radius: 16px;
-            box-shadow: 0 4px 16px rgba(0,0,0,0.08);
-            border: 1px solid #e1e4e8;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.5);
+            max-width: 500px;
+            width: 100%;
+            text-align: center;
         }
         h1 {
-            color: #0066cc;
-            font-size: 26px;
-            margin-bottom: 8px;
-        }
-        p.subtitle { 
-            color: #666666; 
-            font-size: 15px; 
-            margin-top: 0;
-            margin-bottom: 18px;
+            font-size: 24px;
+            margin-bottom: 20px;
+            color: #00d2ff;
         }
         #status {
-            font-size: 17px;
-            font-weight: bold;
-            color: #d97706;
-            margin: 15px 0;
-            padding: 12px;
-            background: #fffbe8;
-            border-radius: 8px;
-            border: 1px solid #fef3c7;
+            font-size: 16px;
+            color: #aaa;
+            margin-bottom: 20px;
         }
-        #result {
-            width: 90%;
-            height: 160px;
-            font-size: 20px;
-            margin: 15px auto;
-            padding: 15px;
+        textarea {
+            width: 100%;
+            height: 120px;
+            background: #2a2a2a;
+            color: #fff;
+            border: 2px solid #444;
             border-radius: 12px;
-            background-color: #fafafa;
-            color: #1a1a1a;
-            border: 2px solid #0066cc;
-            box-sizing: border-box;
+            padding: 12px;
+            font-size: 18px;
             resize: none;
-            line-height: 1.4;
+            box-sizing: border-box;
+            margin-bottom: 20px;
         }
         .btn-group {
             display: flex;
-            justify-content: center;
-            gap: 15px;
-            flex-wrap: wrap;
-            margin-top: 10px;
+            gap: 12px;
         }
         button {
-            font-size: 20px;
+            flex: 1;
+            padding: 16px;
+            font-size: 18px;
             font-weight: bold;
-            padding: 14px 28px;
             border: none;
             border-radius: 12px;
             cursor: pointer;
-            transition: transform 0.1s, background-color 0.2s;
+            transition: all 0.2s ease;
         }
-        button:active { transform: scale(0.96); }
-        .btn-mic { background-color: #e11d48; color: white; }
-        .btn-mic:hover { background-color: #be123c; }
-        .btn-copy { background-color: #16a34a; color: white; }
-        .btn-copy:hover { background-color: #15803d; }
-        .btn-clear { background-color: #6b7280; color: white; }
-        .btn-clear:hover { background-color: #4b5563; }
+        #micBtn {
+            background-color: #00d2ff;
+            color: #000;
+        }
+        #micBtn.recording {
+            background-color: #ff4757;
+            color: #fff;
+            animation: pulse 1.5s infinite;
+        }
+        #copyBtn {
+            background-color: #2ed573;
+            color: #000;
+        }
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.03); }
+            100% { transform: scale(1); }
+        }
     </style>
 </head>
 <body>
 
-    <div class="container">
-        <h1>🎤 廣東話語音輸入助手</h1>
-        <p class="subtitle">專為 VR / 網頁設計嘅廣東話轉繁體文字工具</p>
-
-        <!-- 狀態提示區域 -->
-        <div id="status">準備就緒：請點擊『開咪講嘢』...</div>
-
-        <!-- 輸出廣東話文字框 -->
-        <textarea id="result" placeholder="請點擊下方按鈕開始說話，識別出的廣東話繁體字會自動顯示喺呢度..."></textarea>
-        <br>
-
-        <!-- 操作按鈕 -->
-        <div class="btn-group">
-            <button class="btn-mic" onclick="startSpeech()">🎤 開咪講嘢</button>
-            <button class="btn-copy" onclick="copyText()">📋 一鍵複製</button>
-            <button class="btn-clear" onclick="clearText()">🗑️ 清空</button>
-        </div>
+<div class="container">
+    <h1>🎙️ Quest 廣東話語音助手</h1>
+    <div id="status">準備就緒，請點擊按鈕開咪</div>
+    
+    <textarea id="resultText" placeholder="你講嘅廣東話會顯示喺呢度..."></textarea>
+    
+    <div class="btn-group">
+        <button id="micBtn" onclick="toggleSpeech()">🎤 開咪講嘢</button>
+        <button id="copyBtn" onclick="copyText()">📋 一鍵複製</button>
     </div>
+</div>
 
-    <script>
-        // 初始化 Web Speech API
-        const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-        const statusDiv = document.getElementById('status');
-        const resultTextarea = document.getElementById('result');
+<script>
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    let recognition = null;
+    let isRecording = false;
 
-        if (!SpeechRecognition) {
-            statusDiv.innerHTML = "⚠️ 你的瀏覽器暫時不支援語音功能，請使用 Quest 內置 Browser 或 Chrome！";
-            statusDiv.style.color = "#dc2626";
-            statusDiv.style.background = "#fef2f2";
+    const statusDiv = document.getElementById('status');
+    const resultText = document.getElementById('resultText');
+    const micBtn = document.getElementById('micBtn');
+
+    if (SpeechRecognition) {
+        recognition = new SpeechRecognition();
+        recognition.continuous = false;
+        recognition.interimResults = true;
+        recognition.lang = 'zh-HK'; // 設定為香港廣東話
+
+        recognition.onstart = function() {
+            isRecording = true;
+            statusDiv.innerText = "聆聽中... 請講廣東話";
+            statusDiv.style.color = "#00d2ff";
+            micBtn.innerText = "🛑 停止錄音";
+            micBtn.classList.add('recording');
+        };
+
+        recognition.onresult = function(event) {
+            let current = event.resultIndex;
+            let transcript = event.results[current][0].transcript;
+            resultText.value = transcript;
+        };
+
+        recognition.onerror = function(event) {
+            statusDiv.innerText = "識別出現錯誤: " + event.error;
+            statusDiv.style.color = "#ff4757";
+            resetBtn();
+        };
+
+        recognition.onend = function() {
+            resetBtn();
+            statusDiv.innerText = "識別完成！可點擊一鍵複製";
+            statusDiv.style.color = "#2ed573";
+        };
+    } else {
+        statusDiv.innerText = "警告：此瀏覽器不支援 Web Speech API";
+        statusDiv.style.color = "#ff4757";
+        micBtn.disabled = true;
+    }
+
+    function toggleSpeech() {
+        if (!recognition) return;
+        if (isRecording) {
+            recognition.stop();
         } else {
-            const recognition = new SpeechRecognition();
-
-            // 指定香港廣東話 (zh-HK)
-            recognition.lang = 'zh-HK';
-            recognition.interimResults = false;
-            recognition.maxAlternatives = 1;
-
-            function startSpeech() {
-                try {
-                    recognition.start();
-                    statusDiv.innerText = "🎙️ 正在聆聽中... 請講廣東話";
-                    statusDiv.style.color = "#0284c7";
-                    statusDiv.style.background = "#e0f2fe";
-                } catch (e) {
-                    statusDiv.innerText = "⚠️ 咪高風啟動中，請直接說話，或重新整理網頁再試！";
-                    statusDiv.style.color = "#d97706";
-                    statusDiv.style.background = "#fffbe8";
-                }
-            }
-
-            // 成功接收廣東話並轉成繁體字
-            recognition.onresult = function(event) {
-                const text = event.results[0][0].transcript;
-                resultTextarea.value = text;
-                statusDiv.innerText = "✅ 成功轉換文字！可以點擊『一鍵複製』！";
-                statusDiv.style.color = "#16a34a";
-                statusDiv.style.background = "#f0fdf4";
-            };
-
-            // 錯誤處理
-            recognition.onerror = function(event) {
-                if (event.error === 'not-allowed') {
-                    statusDiv.innerText = "❌ 咪高風權限被封鎖，請在網址列允許存取咪高風！";
-                } else {
-                    statusDiv.innerText = "❌ 識別出現小問題 (" + event.error + ")，請再試一次！";
-                }
-                statusDiv.style.color = "#dc2626";
-                statusDiv.style.background = "#fef2f2";
-            };
+            recognition.start();
         }
+    }
 
-        // 強化版一鍵複製
-        function copyText() {
-            if (!resultTextarea.value.trim()) {
-                alert("文字框內未有內容，請先開咪講嘢！");
-                return;
-            }
+    function resetBtn() {
+        isRecording = false;
+        micBtn.innerText = "🎤 開咪講嘢";
+        micBtn.classList.remove('recording');
+    }
 
-            resultTextarea.select();
-            resultTextarea.setSelectionRange(0, 99999);
+    function copyText() {
+        if (!resultText.value) return;
+        resultText.select();
+        resultText.setSelectionRange(0, 99999);
+        navigator.clipboard.writeText(resultText.value).then(() => {
+            alert("已複製文字！可直接貼去 myTV SUPER 或搜尋框");
+        }).catch(err => {
+            statusDiv.innerText = "複製失敗，請手動複製";
+        });
+    }
+</script>
 
-            try {
-                navigator.clipboard.writeText(resultTextarea.value).then(() => {
-                    statusDiv.innerText = "📋 文字已複製到剪貼簿！可以貼去搜尋框或 Chatbox 喇！";
-                    statusDiv.style.color = "#16a34a";
-                    statusDiv.style.background = "#f0fdf4";
-                    alert("📋 已成功複製文字！");
-                });
-            } catch (err) {
-                document.execCommand('copy');
-                alert("📋 已成功複製文字！");
-            }
-        }
-
-        // 清空
-        function clearText() {
-            resultTextarea.value = '';
-            statusDiv.innerText = "已清空，請點擊『開咪講嘢』... ";
-            statusDiv.style.color = "#d97706";
-            statusDiv.style.background = "#fffbe8";
-        }
-    </script>
 </body>
 </html>
