@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Quest 廣東話語音助手</title>
+    <title>Quest 廣東話 Google 語音助手</title>
     <style>
         body {
             font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
@@ -31,7 +31,7 @@
         h1 {
             font-size: 24px;
             margin-bottom: 20px;
-            color: #0084ff;
+            color: #1a73e8;
         }
         #status {
             font-size: 16px;
@@ -66,21 +66,21 @@
             transition: all 0.2s ease;
         }
         #micBtn {
-            background-color: #00d2ff;
-            color: #000;
+            background-color: #1a73e8;
+            color: #fff;
         }
         #micBtn.recording {
-            background-color: #ff4757;
+            background-color: #ea4335;
             color: #fff;
             animation: pulse 1.5s infinite;
         }
         #copyBtn {
-            background-color: #2ed573;
-            color: #000;
+            background-color: #34a853;
+            color: #fff;
         }
         #clearBtn {
-            background-color: #ff6b6b;
-            color: #fff;
+            background-color: #fbbc05;
+            color: #000;
         }
         @keyframes pulse {
             0% { transform: scale(1); }
@@ -92,7 +92,7 @@
 <body>
 
 <div class="container">
-    <h1>🎙️ Quest 廣東話語音助手</h1>
+    <h1>🎙️ Quest 廣東話 Google 助手</h1>
     <div id="status">準備就緒，請點擊按鈕開咪</div>
     
     <textarea id="resultText" placeholder="你講嘅廣東話會顯示喺呢度..."></textarea>
@@ -117,36 +117,38 @@
         recognition = new SpeechRecognition();
         recognition.continuous = false;
         recognition.interimResults = true;
-        recognition.lang = 'zh-HK';
+        recognition.lang = 'zh-HK'; // 強制鎖定香港廣東話
 
         recognition.onstart = function() {
             isRecording = true;
             statusDiv.innerText = "聆聽中... 請講廣東話";
-            statusDiv.style.color = "#0084ff";
+            statusDiv.style.color = "#1a73e8";
             micBtn.innerText = "🛑 停止錄音";
             micBtn.classList.add('recording');
         };
 
         recognition.onresult = function(event) {
-            let current = event.resultIndex;
-            let transcript = event.results[current][0].transcript;
+            let transcript = "";
+            for (let i = event.resultIndex; i < event.results.length; ++i) {
+                transcript += event.results[i][0].transcript;
+            }
             resultText.value = transcript;
         };
 
         recognition.onerror = function(event) {
-            statusDiv.innerText = "識別出現錯誤: " + event.error;
-            statusDiv.style.color = "#ff4757";
+            statusDiv.innerText = "語音識別出錯: " + event.error;
+            statusDiv.style.color = "#ea4335";
             resetBtn();
         };
 
         recognition.onend = function() {
             resetBtn();
             statusDiv.innerText = "識別完成！可點擊一鍵複製";
-            statusDiv.style.color = "#2ed573";
+            statusDiv.style.color = "#34a853";
         };
     } else {
-        statusDiv.innerText = "警告：此瀏覽器不支援 Web Speech API";
-        statusDiv.style.color = "#ff4757";
+        statusDiv.innerText = "警告：此瀏覽器環境未開放 Google 語音通道";
+        statusDiv.style.color = "#ea4335";
         micBtn.disabled = true;
     }
 
@@ -155,7 +157,12 @@
         if (isRecording) {
             recognition.stop();
         } else {
-            recognition.start();
+            try {
+                recognition.start();
+            } catch (e) {
+                recognition.stop();
+                recognition.start();
+            }
         }
     }
 
@@ -170,7 +177,7 @@
         resultText.select();
         resultText.setSelectionRange(0, 99999);
         navigator.clipboard.writeText(resultText.value).then(() => {
-            alert("已複製文字！可直接貼去 myTV SUPER 或搜尋框");
+            alert("已成功複製文字，可直接貼到 myTV SUPER 或其他地方！");
         }).catch(err => {
             statusDiv.innerText = "複製失敗，請手動複製";
         });
